@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sticker Cloud — WhatsApp Sticker Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Poppins:wght@300;400;600;700;900&family=Cinzel:wght@400;700;900&family=Raleway:wght@300;400;700;900&display=swap" rel="stylesheet"/>
+
+<style>
+  /* ─── CSS VARIABLES ─── */
+  :root {
+    --bg-primary: #f0f2f5;
+    --bg-secondary: #ffffff;
+    --bg-card: rgba(255,255,255,0.7);
+    --glass-border: rgba(255,255,255,0.6);
+    --glass-shadow: rgba(0,0,0,0.08);
+    --text-primary: #0d0d0d;
+    --text-secondary: #555;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --neon1: #7c3aed;
+    --neon2: #06b6d4;
+    --neon3: #f59e0b;
+    --btn-bg: #7c3aed;
+    --btn-text: #fff;
+    --tab-active-bg: rgba(124,58,237,0.12);
+    --input-bg: rgba(255,255,255,0.85);
+    --input-border: rgba(124,58,237,0.25);
+    --badge-bg: rgba(124,58,237,0.12);
+    --badge-text: #7c3aed;
+    --grid-item-bg: rgba(255,255,255,0.65);
+    --slider-accent: #7c3aed;
+    --body-font: 'Poppins', sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg-primary: #050510;
+    --bg-secondary: #0a0a1a;
+    --bg-card: rgba(10,10,30,0.75);
+    --glass-border: rgba(120,80,255,0.18);
+    --glass-shadow: rgba(120,80,255,0.08);
+    --text-primary: #e8e8ff;
+    --text-secondary: #9090c0;
+    --accent: #a78bfa;
+    --accent2: #22d3ee;
+    --neon1: #a78bfa;
+    --neon2: #22d3ee;
+    --neon3: #fbbf24;
+    --btn-bg: linear-gradient(135deg,#7c3aed,#06b6d4);
+    --btn-text: #fff;
+    --tab-active-bg: rgba(167,139,250,0.12);
+    --input-bg: rgba(10,10,30,0.7);
+    --input-border: rgba(167,139,250,0.25);
+    --badge-bg: rgba(167,139,250,0.12);
+    --badge-text: #a78bfa;
+    --grid-item-bg: rgba(14,14,40,0.7);
+    --slider-accent: #a78bfa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--body-font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.4s, color 0.4s;
+    overflow-x: hidden;
+  }
+
+  /* ─── ANIMATED BACKGROUND ─── */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .bg-mesh::before, .bg-mesh::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: float 12s ease-in-out infinite alternate;
+  }
+  .bg-mesh::before {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, #7c3aed88, transparent 70%);
+    top: -200px; left: -150px;
+  }
+  .bg-mesh::after {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #06b6d488, transparent 70%);
+    bottom: -150px; right: -100px;
+    animation-delay: -6s;
+  }
+  [data-theme="light"] .bg-mesh::before { background: radial-gradient(circle, #c4b5fd55, transparent 70%); }
+  [data-theme="light"] .bg-mesh::after  { background: radial-gradient(circle, #a5f3fc55, transparent 70%); }
+
+  @keyframes float {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(40px,30px) scale(1.1); }
+  }
+
+  /* ─── GLASS ─── */
+  .glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px var(--glass-shadow);
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg,#7c3aed,#06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+  }
+  .logo-text { font-family: 'Cinzel', serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; }
+  .logo-sub  { font-size: 10px; color: var(--text-secondary); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* ─── THEME TOGGLE ─── */
+  .toggle-wrap { position: relative; cursor: pointer; }
+  .toggle-track {
+    width: 52px; height: 28px; border-radius: 14px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    position: relative; transition: background 0.3s;
+  }
+  .toggle-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg,#7c3aed,#06b6d4);
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 2px 8px rgba(124,58,237,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  [data-theme="light"] .toggle-thumb { transform: translateX(24px); }
+
+  /* ─── TABS ─── */
+  .tab-bar {
+    display: flex; gap: 6px; padding: 6px;
+    border-radius: 14px; background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: var(--body-font); font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); background: transparent;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn.active {
+    background: var(--tab-active-bg);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent)33;
+  }
+  [data-theme="dark"] .tab-btn.active { box-shadow: 0 0 12px var(--accent)44; }
+
+  /* ─── STICKER GRID ─── */
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+  }
+  .sticker-item {
+    background: var(--grid-item-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.2s cubic-bezier(.4,0,.2,1), box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .sticker-item:hover {
+    transform: translateY(-5px) scale(1.03);
+    border-color: var(--neon1)66;
+  }
+  [data-theme="dark"] .sticker-item:hover {
+    box-shadow: 0 8px 30px rgba(167,139,250,0.2), 0 0 0 1px var(--neon1)55;
+  }
+  [data-theme="light"] .sticker-item:hover {
+    box-shadow: 0 10px 30px rgba(124,58,237,0.15), 0 0 0 1px var(--neon1)33;
+  }
+  .sticker-item canvas {
+    display: block; width: 100%; aspect-ratio: 1;
+    background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(-45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(45deg,transparent 75%,#ccc 75%),
+                      linear-gradient(-45deg,transparent 75%,#ccc 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    background-color: #fff;
+  }
+  .sticker-item .hover-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+    border-radius: 15px;
+  }
+  .sticker-item:hover .hover-overlay { opacity: 1; }
+  .dl-badge {
+    background: linear-gradient(135deg,#7c3aed,#06b6d4);
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 6px 12px; border-radius: 20px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(124,58,237,0.4);
+  }
+  .sticker-label {
+    padding: 6px 8px 8px; text-align: center;
+    font-size: 10px; font-weight: 600;
+    color: var(--text-secondary); line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: var(--grid-item-bg);
+  }
+
+  /* ─── CATEGORY PILLS ─── */
+  .cat-pill {
+    padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--glass-border);
+    background: var(--grid-item-bg); color: var(--text-secondary);
+    transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+  }
+  .cat-pill.active, .cat-pill:hover {
+    background: var(--badge-bg); color: var(--accent);
+    border-color: var(--accent)55;
+  }
+
+  /* ─── CREATOR PANEL ─── */
+  .creator-canvas-wrap {
+    border-radius: 20px; overflow: hidden;
+    border: 1.5px solid var(--glass-border);
+    box-shadow: 0 8px 32px var(--glass-shadow);
+    position: relative;
+  }
+  #creatorCanvas {
+    display: block; width: 100%; max-width: 360px;
+    aspect-ratio: 1; margin: 0 auto;
+    image-rendering: pixelated;
+    background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(-45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(45deg,transparent 75%,#ccc 75%),
+                      linear-gradient(-45deg,transparent 75%,#ccc 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #fff;
+  }
+
+  /* ─── FORM CONTROLS ─── */
+  .ctrl-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+  .ctrl-input {
+    width: 100%; padding: 9px 12px; border-radius: 10px;
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    color: var(--text-primary); font-family: var(--body-font); font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .ctrl-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent)22;
+  }
+  select.ctrl-input option { background: var(--bg-secondary); }
+
+  .color-swatch {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s; flex-shrink: 0;
+  }
+  .color-swatch.active, .color-swatch:hover {
+    border-color: var(--accent);
+    transform: scale(1.18);
+    box-shadow: 0 0 10px var(--accent)55;
+  }
+
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--glass-border); outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 2px 8px var(--accent)66; }
+
+  /* ─── UPLOAD ZONE ─── */
+  .upload-zone {
+    border: 2px dashed var(--input-border); border-radius: 14px;
+    padding: 30px 20px; text-align: center; cursor: pointer;
+    transition: all 0.25s; background: var(--input-bg);
+  }
+  .upload-zone:hover { border-color: var(--accent); background: var(--tab-active-bg); }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 22px; border-radius: 12px; border: none; cursor: pointer;
+    background: linear-gradient(135deg,#7c3aed,#06b6d4);
+    color: #fff; font-family: var(--body-font); font-size: 13px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.45); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 18px; border-radius: 10px; cursor: pointer;
+    background: var(--grid-item-bg); border: 1px solid var(--glass-border);
+    color: var(--text-primary); font-family: var(--body-font); font-size: 12px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ─── SECTION TITLE ─── */
+  .section-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .section-title { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700; line-height: 1.2; }
+
+  /* ─── NEON TEXT ─── */
+  [data-theme="dark"] .neon-title {
+    text-shadow: 0 0 20px var(--neon1), 0 0 40px var(--neon1)66;
+  }
+  [data-theme="dark"] .neon-accent {
+    color: var(--neon2);
+    text-shadow: 0 0 16px var(--neon2)88;
+  }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg,#7c3aed,#06b6d4);
+    color: #fff; padding: 10px 22px; border-radius: 30px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+    box-shadow: 0 8px 30px rgba(124,58,237,0.4);
+    opacity: 0; transition: opacity 0.3s, transform 0.3s;
+    z-index: 9999; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--accent)44; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent)88; }
+
+  /* ─── DIVIDER ─── */
+  .divider { height: 1px; background: var(--glass-border); margin: 14px 0; }
+
+  /* ─── STICKER STAT BADGE ─── */
+  .stat-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--badge-bg); color: var(--badge-text);
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--accent)33;
+  }
+
+  /* ─── STICKER COUNT BAR ─── */
+  .count-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(105px,1fr)); gap: 10px; }
+    .tab-btn { font-size: 12px; padding: 8px 12px; }
+    .section-title { font-size: 18px; }
+  }
+
+  /* ─── CHECKERBOARD for transparent ─── */
+  .checker-bg {
+    background-image: linear-gradient(45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(-45deg,#ccc 25%,transparent 25%),
+                      linear-gradient(45deg,transparent 75%,#ccc 75%),
+                      linear-gradient(-45deg,transparent 75%,#ccc 75%);
+    background-size: 10px 10px;
+    background-position: 0 0,0 5px,5px -5px,-5px 0;
+    background-color: #fff;
+  }
+
+  /* pulse animation for new items */
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 var(--accent)55; }
+    70%  { box-shadow: 0 0 0 10px var(--accent)00; }
+    100% { box-shadow: 0 0 0 0 var(--accent)00; }
+  }
+  .new-badge {
+    position: absolute; top: 6px; right: 6px; z-index: 2;
+    background: linear-gradient(135deg,#f59e0b,#ef4444);
+    color: #fff; font-size: 8px; font-weight: 800;
+    padding: 2px 6px; border-radius: 8px; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<header class="glass header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo-mark">🎨</div>
+    <div>
+      <div class="logo-text neon-title">Sticker Cloud</div>
+      <div class="logo-sub">WhatsApp Sticker Studio</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="stat-badge">✦ 54 Stickers</div>
+    <div class="toggle-wrap" onclick="toggleTheme()" title="Toggle theme">
+      <div class="toggle-track">
+        <div class="toggle-thumb" id="toggleThumb">
+          <span id="themeIcon">🌙</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════ MAIN ════════════════════ -->
+<main style="position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:24px 16px">
+
+  <!-- TAB BAR -->
+  <div style="margin-bottom:24px">
+    <div class="tab-bar" style="max-width:380px">
+      <button class="tab-btn active" id="tabExplore" onclick="switchTab('explore')">
+        <span>✦</span> Explore Gallery
+      </button>
+      <button class="tab-btn" id="tabCreate" onclick="switchTab('create')">
+        <span>✏</span> Custom Creator
+      </button>
+    </div>
+  </div>
+
+  <!-- ════ EXPLORE TAB ════ -->
+  <div id="panelExplore">
+    <div style="margin-bottom:20px">
+      <div class="section-eyebrow">Islamic & Cultural Collection</div>
+      <div class="section-title neon-title">Explore <span class="neon-accent">Gallery</span></div>
+    </div>
+
+    <!-- Category filter -->
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px;scrollbar-width:none">
+      <button class="cat-pill active" onclick="filterCat('all',this)">All</button>
+      <button class="cat-pill" onclick="filterCat('islamic',this)">☪ Islamic</button>
+      <button class="cat-pill" onclick="filterCat('greetings',this)">👋 Greetings</button>
+      <button class="cat-pill" onclick="filterCat('duas',this)">🤲 Duas</button>
+      <button class="cat-pill" onclick="filterCat('cultural',this)">🌙 Cultural</button>
+      <button class="cat-pill" onclick="filterCat('emotions',this)">😊 Emotions</button>
+    </div>
+
+    <div class="sticker-grid" id="stickerGrid"></div>
+  </div>
+
+  <!-- ════ CREATE TAB ════ -->
+  <div id="panelCreate" style="display:none">
+    <div style="margin-bottom:20px">
+      <div class="section-eyebrow">Design Your Own</div>
+      <div class="section-title neon-title">Custom <span class="neon-accent">Creator</span></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+      <!-- LEFT: Canvas preview -->
+      <div>
+        <div class="creator-canvas-wrap" id="canvasWrap">
+          <canvas id="creatorCanvas" width="512" height="512"></canvas>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn-primary" style="flex:1" onclick="downloadCreator()">
+            ⬇ Download WebP
+          </button>
+          <button class="btn-secondary" onclick="resetCreator()">↺ Reset</button>
+        </div>
+        <p style="font-size:10px;color:var(--text-secondary);text-align:center;margin-top:8px;letter-spacing:0.04em">512×512px · WhatsApp Ready</p>
+      </div>
+
+      <!-- RIGHT: Controls -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- Photo upload -->
+        <div>
+          <div class="ctrl-label">📸 Photo Upload</div>
+          <div class="upload-zone" onclick="document.getElementById('photoFile').click()" id="uploadZone">
+            <div style="font-size:28px;margin-bottom:6px">🖼</div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-primary)">Click to upload photo</div>
+            <div style="font-size:10px;color:var(--text-secondary);margin-top:3px">or drag & drop · PNG/JPG/WebP</div>
+          </div>
+          <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="loadPhoto(event)"/>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Text -->
+        <div>
+          <div class="ctrl-label">✍ Sticker Text</div>
+          <input class="ctrl-input" id="stickerText" type="text" placeholder="Write here… السلام علیکم" value="السلام علیکم" oninput="renderCreator()"/>
+        </div>
+
+        <!-- Language -->
+        <div>
+          <div class="ctrl-label">🌍 Language / Font</div>
+          <select class="ctrl-input" id="fontSelect" onchange="renderCreator()">
+            <option value="Amiri">Urdu / Arabic — Amiri</option>
+            <option value="Scheherazade New">Urdu / Arabic — Scheherazade</option>
+            <option value="Poppins">English — Poppins</option>
+            <option value="Raleway">English — Raleway</option>
+            <option value="Cinzel">English — Cinzel</option>
+            <option value="serif">Universal Serif</option>
+            <option value="cursive">Cursive / Script</option>
+          </select>
+        </div>
+
+        <!-- Font size -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <div class="ctrl-label" style="margin-bottom:0">Font Size</div>
+            <span id="fontSizeVal" style="font-size:11px;color:var(--accent);font-weight:700">72px</span>
+          </div>
+          <input type="range" id="fontSizeRange" min="18" max="160" value="72" oninput="document.getElementById('fontSizeVal').textContent=this.value+'px';renderCreator()"/>
+        </div>
+
+        <!-- Text color -->
+        <div>
+          <div class="ctrl-label" style="margin-bottom:7px">Text Color</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap" id="colorRow">
+            <div class="color-swatch active" style="background:#ffffff" onclick="setColor('#ffffff',this)"></div>
+            <div class="color-swatch" style="background:#FFD700" onclick="setColor('#FFD700',this)"></div>
+            <div class="color-swatch" style="background:#00FFC8" onclick="setColor('#00FFC8',this)"></div>
+            <div class="color-swatch" style="background:#FF6B9D" onclick="setColor('#FF6B9D',this)"></div>
+            <div class="color-swatch" style="background:#38BDF8" onclick="setColor('#38BDF8',this)"></div>
+            <div class="color-swatch" style="background:#A78BFA" onclick="setColor('#A78BFA',this)"></div>
+            <div class="color-swatch" style="background:#34D399" onclick="setColor('#34D399',this)"></div>
+            <div class="color-swatch" style="background:#111111" onclick="setColor('#111111',this)"></div>
+          </div>
+        </div>
+
+        <!-- Text style toggles -->
+        <div>
+          <div class="ctrl-label" style="margin-bottom:7px">Text Effects</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="cat-pill active" id="effStroke" onclick="toggleEff('stroke',this)">Stroke</button>
+            <button class="cat-pill active" id="effShadow" onclick="toggleEff('shadow',this)">Shadow</button>
+            <button class="cat-pill" id="effGlow" onclick="toggleEff('glow',this)">Neon Glow</button>
+            <button class="cat-pill" id="effGrad" onclick="toggleEff('gradient',this)">Gradient</button>
+          </div>
+        </div>
+
+        <!-- Sticker shape -->
+        <div>
+          <div class="ctrl-label">Sticker Shape</div>
+          <select class="ctrl-input" id="shapeSelect" onchange="renderCreator()">
+            <option value="rounded">Rounded Square</option>
+            <option value="circle">Circle</option>
+            <option value="hexagon">Hexagon</option>
+            <option value="full">Full Square</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to use guide -->
+    <div class="glass" style="border-radius:16px;padding:18px;margin-top:24px;background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(6,182,212,0.08))">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px">📲 How to add to WhatsApp</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+        <div style="font-size:11px;color:var(--text-secondary);display:flex;gap:6px;align-items:flex-start">
+          <span style="font-size:16px">①</span><span>Download the WebP sticker file</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);display:flex;gap:6px;align-items:flex-start">
+          <span style="font-size:16px">②</span><span>Install <strong>Sticker Maker</strong> app (Android/iOS)</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);display:flex;gap:6px;align-items:flex-start">
+          <span style="font-size:16px">③</span><span>Create a pack, import the image</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);display:flex;gap:6px;align-items:flex-start">
+          <span style="font-size:16px">④</span><span>Click "Add to WhatsApp" — done! 🎉</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast">✓ Downloaded!</div>
+
+<!-- ════════════════════ SCRIPT ════════════════════ -->
+<script>
+/* ─── STATE ─── */
+let state = {
+  theme: 'dark',
+  activeTab: 'explore',
+  textColor: '#ffffff',
+  effects: { stroke: true, shadow: true, glow: false, gradient: false },
+  fontSize: 72,
+  font: 'Amiri',
+  text: 'السلام علیکم',
+  shape: 'rounded',
+  photo: null,
+  currentCat: 'all',
+};
+
+/* ─── PRESETS DATA ─── */
+// style: {type, colors, deco} — drives unique per-sticker visual rendering
+const PRESETS = [
+  // ── Islamic ──
+  { id:1,  text:'السلام علیکم',              font:'Amiri',           color:'#FFD700', cat:'islamic',  label:'As-salamu Alaykum', new:true,
+    style:{type:'radial',  c1:'#0a2f1a', c2:'#1a6b3a', deco:'crescent', ring:'#FFD700'} },
+  { id:2,  text:'وعلیکم السلام',             font:'Amiri',           color:'#00FFC8', cat:'islamic',  label:'Wa Alaykum Salam',
+    style:{type:'linear',  c1:'#050e2a', c2:'#0d2557', deco:'stars',    ring:'#00FFC8'} },
+  { id:3,  text:'یا علی علیہ السلام',        font:'Scheherazade New',color:'#FFD700', cat:'islamic',  label:'Ya Ali A.S.', new:true,
+    style:{type:'radial',  c1:'#1a0800', c2:'#7c2d00', deco:'rays',     ring:'#FFD700'} },
+  { id:4,  text:'یا مولا علی مدد',           font:'Scheherazade New',color:'#FFD700', cat:'islamic',  label:'Ya Moula Ali Madad',
+    style:{type:'radial',  c1:'#3b0015', c2:'#be185d', deco:'dots',     ring:'#FFD700'} },
+  { id:5,  text:'ماشاءاللہ',                font:'Amiri',           color:'#FFD700', cat:'islamic',  label:'MashaAllah',
+    style:{type:'mesh',    c1:'#064e3b', c2:'#065f46', deco:'geo',      ring:'#34D399'} },
+  { id:6,  text:'اَلْحَمْدُ لِلّٰہِ',                 font:'Amiri',           color:'#ffffff', cat:'islamic',  label:'Alhamdulillah',
+    style:{type:'linear',  c1:'#1e3a5f', c2:'#1d4ed8', deco:'wave',     ring:'#38BDF8'} },
+  { id:7,  text:'سبحان اللہ',               font:'Scheherazade New',color:'#FFD700', cat:'islamic',  label:'SubhanAllah',
+    style:{type:'diagonal',c1:'#451a03', c2:'#92400e', deco:'sparkle',  ring:'#FCD34D'} },
+  { id:8,  text:'اللہ اکبر',                font:'Amiri',           color:'#FFD700', cat:'islamic',  label:'Allahu Akbar',
+    style:{type:'radial',  c1:'#030712', c2:'#1e0845', deco:'stars',    ring:'#A78BFA'} },
+  { id:9,  text:'بسم اللہ الرحمن الرحیم',   font:'Amiri',           color:'#ffffff', cat:'islamic',  label:'Bismillah',
+    style:{type:'mesh',    c1:'#042f2e', c2:'#065f46', deco:'border',   ring:'#6EE7B7'} },
+  { id:10, text:'لا الہ الا اللہ',           font:'Amiri',           color:'#FFD700', cat:'islamic',  label:'La ilaha illAllah',
+    style:{type:'linear',  c1:'#4c1d95', c2:'#06b6d4', deco:'hex',      ring:'#FFD700'} },
+  { id:11, text:'انشاءاللہ',                font:'Amiri',           color:'#ffffff', cat:'islamic',  label:'InshaAllah',
+    style:{type:'diagonal',c1:'#78350f', c2:'#b45309', deco:'dots',     ring:'#FCD34D'} },
+  { id:12, text:'جزاک اللہ خیر',            font:'Scheherazade New',color:'#FFD700', cat:'greetings',label:'JazakAllah Khair',
+    style:{type:'mesh',    c1:'#064e3b', c2:'#047857', deco:'crescent', ring:'#A7F3D0'} },
+  { id:13, text:'حضرت محمد صلی اللہ علیہ وآلہ وسلم',       font:'Amiri',           color:'#A78BFA', cat:'islamic',  label:'Darood Shareef',
+    style:{type:'radial',  c1:'#0f0030', c2:'#1e0845', deco:'rays',     ring:'#A78BFA'} },
+  { id:14, text:'تبارک اللہ',               font:'Amiri',           color:'#ffffff', cat:'islamic',  label:'Tabaraka Allah',
+    style:{type:'linear',  c1:'#500724', c2:'#9d174d', deco:'sparkle',  ring:'#FDA4AF'} },
+  { id:15, text:'یا فاطمہ الزہرا علیہا السلام', font:'Scheherazade New',color:'#FFD700', cat:'islamic',  label:'Ya Fatima A.S.',
+    style:{type:'radial',  c1:'#3b0030', c2:'#831843', deco:'dots',     ring:'#FFD700'} },
+  { id:16, text:'یا حسین علیہ السلام',      font:'Amiri',           color:'#A78BFA', cat:'islamic',  label:'Ya Hussain A.S.',
+    style:{type:'radial',  c1:'#030712', c2:'#1e0845', deco:'stars',    ring:'#A78BFA'} },
+  { id:17, text:'لبیک یا حسین علیہ السلام', font:'Amiri',           color:'#FF6B9D', cat:'islamic',  label:'Labaik Ya Hussain',
+    style:{type:'mesh',    c1:'#0a0010', c2:'#2d0030', deco:'rays',     ring:'#FF6B9D'} },
+  { id:18, text:'نماز کا وقت ہوگیا',        font:'Amiri',           color:'#FFD700', cat:'islamic',  label:'Namaz Ka Waqt',
+    style:{type:'linear',  c1:'#1e3a5f', c2:'#0369a1', deco:'crescent', ring:'#38BDF8'} },
+  // ── Duas ──
+  { id:19, text:'أَسْتَغْفِرُ اللّٰہَ',               font:'Amiri',           color:'#A78BFA', cat:'duas',     label:'Astaghfirullah',
+    style:{type:'radial',  c1:'#0f0030', c2:'#1e0845', deco:'sparkle',  ring:'#A78BFA'} },
+  { id:20, text:'آمین',                     font:'Amiri',           color:'#ffffff', cat:'duas',     label:'Ameen', new:true,
+    style:{type:'mesh',    c1:'#042f2e', c2:'#0f766e', deco:'geo',      ring:'#5EEAD4'} },
+  { id:21, text:'دعا میں یاد رکھنا',        font:'Amiri',           color:'#38BDF8', cat:'duas',     label:'Dua Mein Yaad',
+    style:{type:'linear',  c1:'#0c1445', c2:'#1e3a8a', deco:'wave',     ring:'#38BDF8'} },
+  { id:22, text:'دعا قبول ہو',              font:'Amiri',           color:'#00FFC8', cat:'duas',     label:'Dua Qabool Ho',
+    style:{type:'radial',  c1:'#042f2e', c2:'#065f46', deco:'dots',     ring:'#00FFC8'} },
+  { id:23, text:'یا رحمان یا رحیم',         font:'Scheherazade New',color:'#FFD700', cat:'duas',     label:'Ya Rahman Ya Raheem',
+    style:{type:'diagonal',c1:'#451a03', c2:'#92400e', deco:'border',   ring:'#FFD700'} },
+  { id:24, text:'رب العالمین',              font:'Amiri',           color:'#ffffff', cat:'duas',     label:'Rab ul Alameen',
+    style:{type:'mesh',    c1:'#0a1628', c2:'#0c2d5e', deco:'stars',    ring:'#93C5FD'} },
+  // ── Cultural ──
+  { id:25, text:'رمضان مبارک',              font:'Scheherazade New',color:'#FFD700', cat:'cultural', label:'Ramzan Mubarak', new:true,
+    style:{type:'radial',  c1:'#0a2f1a', c2:'#166534', deco:'crescent', ring:'#FFD700'} },
+  { id:26, text:'عید مبارک',               font:'Amiri',           color:'#ffffff', cat:'cultural', label:'Eid Mubarak',
+    style:{type:'linear',  c1:'#78350f', c2:'#b45309', deco:'sparkle',  ring:'#FCD34D'} },
+  { id:27, text:'پاکستان زندہ باد 🇵🇰',     font:'Amiri',           color:'#ffffff', cat:'cultural', label:'Pakistan Zindabad',
+    style:{type:'mesh',    c1:'#0a2f1a', c2:'#15803d', deco:'crescent', ring:'#ffffff'} },
+  { id:28, text:'مبارک ہو 🎉',             font:'Amiri',           color:'#FFD700', cat:'cultural', label:'Mubarak Ho',
+    style:{type:'linear',  c1:'#4c1d95', c2:'#7c3aed', deco:'sparkle',  ring:'#C4B5FD'} },
+  { id:29, text:'پیاری بہن 💜',            font:'Amiri',           color:'#ffffff', cat:'cultural', label:'Pyari Behan',
+    style:{type:'radial',  c1:'#3b0030', c2:'#831843', deco:'dots',     ring:'#F9A8D4'} },
+  { id:30, text:'میرے بھائی 💙',           font:'Amiri',           color:'#ffffff', cat:'cultural', label:'Mere Bhai',
+    style:{type:'linear',  c1:'#1e3a5f', c2:'#1d4ed8', deco:'wave',     ring:'#93C5FD'} },
+  { id:31, text:'Chai Time ☕',            font:'Poppins',         color:'#ffffff', cat:'cultural', label:'Chai Time',
+    style:{type:'diagonal',c1:'#451a03', c2:'#78350f', deco:'dots',     ring:'#FCD34D'} },
+  // ── Greetings ──
+  { id:32, text:'خوش آمدید',               font:'Amiri',           color:'#ffffff', cat:'greetings',label:'Welcome',
+    style:{type:'mesh',    c1:'#1e3a5f', c2:'#0369a1', deco:'wave',     ring:'#7DD3FC'} },
+  { id:33, text:'شکریہ',                   font:'Amiri',           color:'#FFD700', cat:'greetings',label:'Shukriya',
+    style:{type:'radial',  c1:'#0a2f1a', c2:'#166534', deco:'sparkle',  ring:'#FFD700'} },
+  { id:34, text:'خدا حافظ',               font:'Amiri',           color:'#38BDF8', cat:'greetings',label:'Khuda Hafiz',
+    style:{type:'linear',  c1:'#030712', c2:'#1e0845', deco:'stars',    ring:'#38BDF8'} },
+  { id:35, text:'Good Morning ☀️',         font:'Poppins',         color:'#ffffff', cat:'greetings',label:'Good Morning',
+    style:{type:'diagonal',c1:'#78350f', c2:'#ea580c', deco:'rays',     ring:'#FED7AA'} },
+  { id:36, text:'Good Night 🌙',           font:'Poppins',         color:'#A78BFA', cat:'greetings',label:'Good Night',
+    style:{type:'radial',  c1:'#030712', c2:'#0f0630', deco:'stars',    ring:'#A78BFA'} },
+  { id:37, text:'Salaam 🌿',               font:'Cinzel',          color:'#ffffff', cat:'greetings',label:'Salaam',
+    style:{type:'mesh',    c1:'#042f2e', c2:'#065f46', deco:'geo',      ring:'#6EE7B7'} },
+  { id:38, text:'Happy Friday 🕌',         font:'Poppins',         color:'#FFD700', cat:'islamic',  label:'Jumm\'ah Mubarak', new:true,
+    style:{type:'mesh',    c1:'#0a2f1a', c2:'#14532d', deco:'crescent', ring:'#FFD700'} },
+  // ── Emotions ──
+  { id:39, text:'محبت ❤️',                font:'Amiri',           color:'#ffffff', cat:'emotions', label:'Mohabbat',
+    style:{type:'radial',  c1:'#3b0030', c2:'#be185d', deco:'dots',     ring:'#FDA4AF'} },
+  { id:40, text:'خوشی',                   font:'Amiri',           color:'#ffffff', cat:'emotions', label:'Khushi',
+    style:{type:'linear',  c1:'#78350f', c2:'#b45309', deco:'sparkle',  ring:'#FCD34D'} },
+  { id:41, text:'صبر',                    font:'Amiri',           color:'#A78BFA', cat:'emotions', label:'Sabr',
+    style:{type:'radial',  c1:'#0f0030', c2:'#1e0845', deco:'geo',      ring:'#A78BFA'} },
+  { id:42, text:'شکر',                    font:'Scheherazade New',color:'#FFD700', cat:'emotions', label:'Shukar',
+    style:{type:'mesh',    c1:'#0a2f1a', c2:'#166534', deco:'crescent', ring:'#FFD700'} },
+  { id:43, text:'یقین 💪',                font:'Amiri',           color:'#38BDF8', cat:'emotions', label:'Yaqeen',
+    style:{type:'linear',  c1:'#1e3a5f', c2:'#0369a1', deco:'wave',     ring:'#38BDF8'} },
+  { id:44, text:'دوستی 🤝',               font:'Amiri',           color:'#FFD700', cat:'emotions', label:'Dosti',
+    style:{type:'diagonal',c1:'#78350f', c2:'#ea580c', deco:'dots',     ring:'#FED7AA'} },
+  { id:46, text:'OMG! 😱',                font:'Poppins',         color:'#FFD700', cat:'emotions', label:'OMG',
+    style:{type:'radial',  c1:'#500724', c2:'#9d174d', deco:'sparkle',  ring:'#FFD700'} },
+  { id:47, text:'Vibe ✨',                font:'Poppins',         color:'#00FFC8', cat:'emotions', label:'Good Vibes',
+    style:{type:'mesh',    c1:'#042f2e', c2:'#7c3aed', deco:'hex',      ring:'#00FFC8'} },
+  { id:48, text:'No Cap 🧢',              font:'Poppins',         color:'#38BDF8', cat:'emotions', label:'No Cap',
+    style:{type:'linear',  c1:'#030712', c2:'#1e0845', deco:'wave',     ring:'#38BDF8'} },
+  { id:49, text:'اللہ حافظ',              font:'Amiri',           color:'#ffffff', cat:'duas',     label:'Allah Hafiz',
+    style:{type:'radial',  c1:'#042f2e', c2:'#065f46', deco:'crescent', ring:'#6EE7B7'} },
+  { id:50, text:'رب سے مانگو',            font:'Amiri',           color:'#FFD700', cat:'duas',     label:'Rab Se Mango',
+    style:{type:'linear',  c1:'#3b0030', c2:'#831843', deco:'wave',     ring:'#FDA4AF'} },
+  { id:52, text:'ربنا آتنا فی الدنیا',    font:'Scheherazade New',color:'#FFD700', cat:'duas',     label:'Rabbana Atina',
+    style:{type:'mesh',    c1:'#0a2f1a', c2:'#166534', deco:'border',   ring:'#FFD700'} },
+  { id:53, text:'یا رب',                  font:'Amiri',           color:'#ffffff', cat:'duas',     label:'Ya Rab',
+    style:{type:'diagonal',c1:'#1e3a5f', c2:'#1d4ed8', deco:'rays',     ring:'#93C5FD'} },
+  { id:54, text:'مجھے معاف کرنا',         font:'Amiri',           color:'#A78BFA', cat:'duas',     label:'Mujhe Maaf Karna',
+    style:{type:'radial',  c1:'#0f0030', c2:'#1a0a35', deco:'sparkle',  ring:'#A78BFA'} },
+];
+
+/* ════════════════════════════════════════
+   DRAW ENGINE — unique stylish stickers
+   ════════════════════════════════════════ */
+
+function drawRoundedRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function drawHexagon(ctx,cx,cy,r){
+  ctx.beginPath();
+  for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}
+  ctx.closePath();
+}
+
+/* Clip canvas to given shape */
+function clipShape(ctx,shape,size){
+  if(shape==='rounded'){drawRoundedRect(ctx,0,0,size,size,size*0.13);ctx.clip();}
+  else if(shape==='circle'){ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.clip();}
+  else if(shape==='hexagon'){drawHexagon(ctx,size/2,size/2,size/2-2);ctx.clip();}
+}
+
+/* Build background gradient based on preset style */
+function buildBg(ctx,s,size){
+  if(s.type==='radial'){
+    const g=ctx.createRadialGradient(size*0.4,size*0.35,0,size/2,size/2,size*0.75);
+    g.addColorStop(0,s.c1);g.addColorStop(1,s.c2);return g;
+  }else if(s.type==='diagonal'){
+    const g=ctx.createLinearGradient(0,0,size,size);
+    g.addColorStop(0,s.c1);g.addColorStop(1,s.c2);return g;
+  }else if(s.type==='mesh'){
+    const g=ctx.createLinearGradient(size,0,0,size);
+    g.addColorStop(0,s.c1);g.addColorStop(0.5,lightenBlend(s.c1,s.c2,0.5));g.addColorStop(1,s.c2);return g;
+  }else{// linear
+    const g=ctx.createLinearGradient(0,0,0,size);
+    g.addColorStop(0,s.c1);g.addColorStop(1,s.c2);return g;
+  }
+}
+function lightenBlend(a,b,t){
+  const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+  const r=Math.round(((pa>>16)*(1-t)+(pb>>16)*t));
+  const g=Math.round((((pa>>8)&0xff)*(1-t)+((pb>>8)&0xff)*t));
+  const bl=Math.round(((pa&0xff)*(1-t)+(pb&0xff)*t));
+  return '#'+[r,g,bl].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+/* Decorative elements layer */
+function drawDeco(ctx,deco,ring,size){
+  ctx.save();ctx.globalAlpha=0.18;
+  const rc=ring||'#ffffff';
+  if(deco==='crescent'){
+    // moon shape
+    ctx.beginPath();ctx.arc(size*0.82,size*0.12,size*0.14,0,Math.PI*2);
+    ctx.fillStyle=rc;ctx.fill();
+    ctx.beginPath();ctx.arc(size*0.87,size*0.09,size*0.11,0,Math.PI*2);
+    ctx.fillStyle=lightenBlend(rc,'#000000',0.15);ctx.globalCompositeOperation='destination-out';ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    // small star
+    drawStar(ctx,size*0.72,size*0.08,size*0.025,5,rc,0.35);
+  }else if(deco==='stars'){
+    ctx.globalAlpha=0.22;
+    for(let i=0;i<7;i++) drawStar(ctx,size*(0.1+Math.random()*0.8),size*(0.05+Math.random()*0.35),size*(0.015+0.02*Math.random()),4,rc,0.28);
+  }else if(deco==='rays'){
+    ctx.globalAlpha=0.08;
+    for(let i=0;i<12;i++){
+      ctx.beginPath();ctx.moveTo(size/2,size/2);
+      const a=i*Math.PI/6;
+      ctx.lineTo(size/2+Math.cos(a)*size*0.75,size/2+Math.sin(a)*size*0.75);
+      ctx.strokeStyle=rc;ctx.lineWidth=size*0.03;ctx.stroke();
+    }
+  }else if(deco==='dots'){
+    ctx.globalAlpha=0.12;
+    for(let i=0;i<18;i++){
+      ctx.beginPath();ctx.arc(size*(0.05+Math.random()*0.9),size*(0.05+Math.random()*0.9),size*(0.012+0.018*Math.random()),0,Math.PI*2);
+      ctx.fillStyle=rc;ctx.fill();
+    }
+  }else if(deco==='sparkle'){
+    ctx.globalAlpha=0.22;
+    for(let i=0;i<6;i++) drawStar(ctx,size*(0.08+Math.random()*0.84),size*(0.06+Math.random()*0.38),size*(0.018+0.022*Math.random()),6,rc,0.3);
+  }else if(deco==='geo'){
+    ctx.globalAlpha=0.1;
+    for(let i=0;i<5;i++){
+      ctx.beginPath();ctx.arc(size*(0.1+i*0.2),size*0.88,size*0.06,0,Math.PI*2);
+      ctx.strokeStyle=rc;ctx.lineWidth=size*0.008;ctx.stroke();
+    }
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.arc(size*(0.2+i*0.2),size*0.08,size*0.05,0,Math.PI*2);
+      ctx.strokeStyle=rc;ctx.lineWidth=size*0.006;ctx.stroke();
+    }
+  }else if(deco==='wave'){
+    ctx.globalAlpha=0.12;
+    ctx.beginPath();
+    for(let x=0;x<=size;x+=4){ctx.lineTo(x,size*0.88+Math.sin(x/size*Math.PI*4)*size*0.04);}
+    ctx.strokeStyle=rc;ctx.lineWidth=size*0.01;ctx.stroke();
+    ctx.beginPath();
+    for(let x=0;x<=size;x+=4){ctx.lineTo(x,size*0.1+Math.sin(x/size*Math.PI*4+1)*size*0.03);}
+    ctx.stroke();
+  }else if(deco==='hex'){
+    ctx.globalAlpha=0.1;
+    [[0.15,0.12],[0.82,0.15],[0.88,0.85],[0.12,0.82],[0.5,0.05],[0.5,0.93]].forEach(([rx,ry])=>{
+      drawHexagon(ctx,size*rx,size*ry,size*0.07);
+      ctx.strokeStyle=rc;ctx.lineWidth=size*0.008;ctx.stroke();
+    });
+  }else if(deco==='border'){
+    ctx.globalAlpha=0.18;
+    const pad=size*0.04,r=size*0.08;
+    drawRoundedRect(ctx,pad,pad,size-2*pad,size-2*pad,r);
+    ctx.strokeStyle=rc;ctx.lineWidth=size*0.012;ctx.stroke();
+    drawRoundedRect(ctx,pad*1.8,pad*1.8,size-3.6*pad,size-3.6*pad,r*0.7);
+    ctx.lineWidth=size*0.005;ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawStar(ctx,cx,cy,r,pts,color,alpha){
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;
+  ctx.beginPath();
+  for(let i=0;i<pts*2;i++){
+    const a=i*Math.PI/pts-Math.PI/2,rad=i%2===0?r:r*0.4;
+    i===0?ctx.moveTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a)):ctx.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));
+  }
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+
+/* Ring / glow border around sticker */
+function drawRing(ctx,ring,shape,size){
+  if(!ring)return;
+  ctx.save();ctx.globalAlpha=0.55;ctx.strokeStyle=ring;ctx.lineWidth=size*0.022;
+  ctx.shadowColor=ring;ctx.shadowBlur=size*0.06;
+  if(shape==='rounded'){drawRoundedRect(ctx,size*0.016,size*0.016,size*0.968,size*0.968,size*0.11);ctx.stroke();}
+  else if(shape==='circle'){ctx.beginPath();ctx.arc(size/2,size/2,size/2-size*0.016,0,Math.PI*2);ctx.stroke();}
+  else if(shape==='hexagon'){drawHexagon(ctx,size/2,size/2,size/2-size*0.018);ctx.stroke();}
+  else{ctx.strokeRect(size*0.016,size*0.016,size*0.968,size*0.968);}
+  ctx.restore();
+}
+
+/* Wrap + draw text lines */
+function getLines(ctx,text,maxW){
+  const words=text.split(' ');const lines=[];let line='';
+  for(let i=0;i<words.length;i++){
+    const test=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i];}else{line=test;}
+  }
+  lines.push(line);return lines;
+}
+function drawLines(ctx,lines,x,y,lineH){
+  const totalH=lines.length*lineH;const sy=y-totalH/2+lineH/2;
+  lines.forEach((l,i)=>ctx.fillText(l,x,sy+i*lineH));
+}
+function strokeLines(ctx,lines,x,y,lineH){
+  const totalH=lines.length*lineH;const sy=y-totalH/2+lineH/2;
+  lines.forEach((l,i)=>ctx.strokeText(l,x,sy+i*lineH));
+}
+
+/* Full text rendering with thick stroke + shadow + optional glow/gradient */
+function drawTextWithEffects(ctx,text,font,fontSize,color,effects,canvasSize){
+  ctx.save();
+  const x=canvasSize/2,y=canvasSize/2,maxW=canvasSize-canvasSize*0.12;
+  const lineH=fontSize*1.38;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  ctx.font=`bold ${fontSize}px '${font}', 'Amiri', serif`;
+  const lines=getLines(ctx,text,maxW);
+
+  // optional neon glow pass
+  if(effects.glow){
+    ctx.save();ctx.globalAlpha=0.7;ctx.fillStyle=color;
+    ctx.shadowColor=color;ctx.shadowBlur=fontSize*0.7;
+    drawLines(ctx,lines,x,y,lineH);ctx.restore();
+  }
+
+  // thick black stroke
+  if(effects.stroke){
+    ctx.strokeStyle='rgba(0,0,0,0.85)';
+    ctx.lineWidth=Math.max(4,fontSize*0.1);ctx.lineJoin='round';ctx.miterLimit=2;
+    ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=fontSize*0.18;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+    strokeLines(ctx,lines,x,y,lineH);
+  }
+
+  // fill color
+  if(effects.gradient){
+    const grd=ctx.createLinearGradient(0,y-fontSize*lines.length/2,0,y+fontSize*lines.length/2);
+    grd.addColorStop(0,color);grd.addColorStop(1,'#FFD700');ctx.fillStyle=grd;
+  }else{ctx.fillStyle=color;}
+
+  if(effects.shadow){ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=fontSize*0.22;ctx.shadowOffsetX=fontSize*0.06;ctx.shadowOffsetY=fontSize*0.08;}
+  else{ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;}
+
+  drawLines(ctx,lines,x,y,lineH);
+  ctx.restore();
+}
+
+/* ─── PRESET STICKER RENDERER — transparent background, text only ─── */
+function renderPreset(canvas,preset,small=true){
+  const size=canvas.width;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,size,size);  // fully transparent — no background drawn
+
+  // Draw text centered on transparent canvas
+  const fs=small?Math.round(getPresetFontSize(preset.text)*size/200):getPresetFontSize(preset.text)*2.1;
+  drawTextWithEffects(ctx,preset.text,preset.font,fs,preset.color,{stroke:true,shadow:true,glow:false,gradient:false},size);
+}
+
+function getPresetFontSize(text) {
+  if (text.length <= 4) return 80;
+  if (text.length <= 8) return 62;
+  if (text.length <= 14) return 50;
+  return 40;
+}
+
+/* ─── BUILD GALLERY ─── */
+function buildGallery(filter='all') {
+  const grid = document.getElementById('stickerGrid');
+  grid.innerHTML = '';
+  const items = filter==='all' ? PRESETS : PRESETS.filter(p=>p.cat===filter);
+  items.forEach((p,i) => {
+    const item = document.createElement('div');
+    item.className='sticker-item';
+    item.style.animationDelay = `${i*25}ms`;
+    if (p.new) item.innerHTML = '<div class="new-badge">New</div>';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 200;
+    item.appendChild(canvas);
+
+    const label = document.createElement('div');
+    label.className='sticker-label';
+    label.textContent = p.label || p.text;
+    item.appendChild(label);
+
+    const overlay = document.createElement('div');
+    overlay.className='hover-overlay';
+    const dlBtn = document.createElement('div');
+    dlBtn.className='dl-badge'; dlBtn.textContent='⬇ PNG';
+    dlBtn.onclick = (e) => { e.stopPropagation(); downloadPreset(p); };
+    overlay.appendChild(dlBtn);
+    item.appendChild(overlay);
+
+    grid.appendChild(item);
+
+    // Render with a slight delay for perf
+    setTimeout(() => {
+      const fs = getPresetFontSize(p.text);
+      renderPreset(canvas, {...p, size: fs}, true);
+    }, i*15);
+  });
+}
+
+/* ─── DOWNLOAD PRESET ─── */
+function downloadPreset(preset) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const fs = getPresetFontSize(preset.text);
+  renderPreset(canvas, {...preset, size:fs*512/200}, false);
+
+  // Use requestAnimationFrame to ensure canvas is fully painted before export
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const tryWebP = () => {
+        return new Promise((resolve) => {
+          canvas.toBlob(blob => {
+            if (blob && blob.size > 1000) resolve({blob, ext:'webp'});
+            else resolve(null);
+          }, 'image/webp', 0.92);
+        });
+      };
+      const tryPNG = () => {
+        return new Promise((resolve) => {
+          canvas.toBlob(blob => {
+            resolve({blob, ext:'png'});
+          }, 'image/png');
+        });
+      };
+      // Always PNG to preserve transparency (no background)
+      tryPNG().then(({blob, ext}) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url;
+        a.download = `sticker-${preset.label||preset.id}.png`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('✓ Transparent sticker downloaded!');
+      });
+    }, 50);
+  });
+}
+
+/* ─── CREATOR RENDER ─── */
+function renderCreator() {
+  const canvas = document.getElementById('creatorCanvas');
+  const ctx = canvas.getContext('2d');
+  const size = 512;
+  ctx.clearRect(0,0,size,size);
+
+  const shape = document.getElementById('shapeSelect')?.value || 'rounded';
+
+  // Clip to shape (transparent background — checkerboard shown via CSS)
+  ctx.save();
+  if (shape==='rounded') { drawRoundedRect(ctx,0,0,size,size,size*0.13); ctx.clip(); }
+  else if (shape==='circle') { ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.clip(); }
+  else if (shape==='hexagon') { drawHexagon(ctx,size/2,size/2,size/2-2);ctx.clip(); }
+
+  // Draw uploaded photo (on transparent bg)
+  if (state.photo) {
+    const img=state.photo, iAR=img.width/img.height;
+    let dw,dh,dx,dy;
+    if(iAR>1){dh=size;dw=size*iAR;dx=(size-dw)/2;dy=0;}
+    else{dw=size;dh=size/iAR;dx=0;dy=(size-dh)/2;}
+    ctx.drawImage(img,dx,dy,dw,dh);
+  }
+
+  ctx.restore();
+
+  // Draw text on top (outside clip so text edges aren't cut)
+  const text = document.getElementById('stickerText')?.value || '';
+  const font = document.getElementById('fontSelect')?.value || 'Amiri';
+  const fontSize = parseInt(document.getElementById('fontSizeRange')?.value)||72;
+  if (text.trim()) {
+    drawTextWithEffects(ctx, text, font, fontSize, state.textColor, state.effects, size);
+  }
+}
+
+/* ─── DOWNLOAD CREATOR ─── */
+function downloadCreator() {
+  // Re-render onto a fresh 512 canvas for clean export (no checkerboard for transparent)
+  const srcCanvas = document.getElementById('creatorCanvas');
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = exportCanvas.height = 512;
+  const ctx = exportCanvas.getContext('2d');
+  const size = 512;
+  const shape = document.getElementById('shapeSelect')?.value || 'rounded';
+
+  // Always transparent background
+  ctx.save();
+  if (shape==='rounded') { drawRoundedRect(ctx,0,0,size,size,size*0.13); ctx.clip(); }
+  else if (shape==='circle') { ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.clip(); }
+  else if (shape==='hexagon') { drawHexagon(ctx,size/2,size/2,size/2-2);ctx.clip(); }
+
+  if (state.photo) {
+    const img=state.photo, iAR=img.width/img.height;
+    let dw,dh,dx,dy;
+    if(iAR>1){dh=size;dw=size*iAR;dx=(size-dw)/2;dy=0;}
+    else{dw=size;dh=size/iAR;dx=0;dy=(size-dh)/2;}
+    ctx.drawImage(img,dx,dy,dw,dh);
+  }
+  ctx.restore();
+
+  const text = document.getElementById('stickerText')?.value || '';
+  const font = document.getElementById('fontSelect')?.value || 'Amiri';
+  const fontSize = parseInt(document.getElementById('fontSizeRange')?.value)||72;
+  if (text.trim()) {
+    drawTextWithEffects(ctx, text, font, fontSize, state.textColor, state.effects, size);
+  }
+
+  // Download as PNG (transparent-safe) or WebP
+  const doDownload = (blob, ext) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = 'sticker-custom.' + ext; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('✓ Custom sticker downloaded!');
+  };
+
+  // Always PNG — preserves transparency for WhatsApp
+  exportCanvas.toBlob(blob => doDownload(blob, 'png'), 'image/png');
+}
+
+/* ─── RESET CREATOR ─── */
+function resetCreator() {
+  state.photo = null;
+  state.textColor = '#ffffff';
+  state.effects = {stroke:true,shadow:true,glow:false,gradient:false};
+  document.getElementById('stickerText').value = 'السلام علیکم';
+  document.getElementById('fontSelect').value = 'Amiri';
+  document.getElementById('fontSizeRange').value = 72;
+  document.getElementById('fontSizeVal').textContent = '72px';
+  document.getElementById('shapeSelect').value = 'rounded';
+  // reset color dots
+  document.querySelectorAll('#colorRow .color-swatch').forEach((el,i)=>{ el.classList.toggle('active',i===0); });
+  // reset bg tiles
+  // reset effects
+  ['stroke','shadow'].forEach(k=>{
+    state.effects[k]=true;
+    document.getElementById('eff'+k.charAt(0).toUpperCase()+k.slice(1))?.classList.add('active');
+  });
+  ['glow','gradient'].forEach(k=>{
+    state.effects[k]=false;
+    document.getElementById('eff'+k.charAt(0).toUpperCase()+k.slice(1))?.classList.remove('active');
+  });
+  renderCreator();
+}
+
+/* ─── CONTROLS ─── */
+function setColor(c, el) {
+  state.textColor = c;
+  document.querySelectorAll('#colorRow .color-swatch').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+  renderCreator();
+}
+
+function toggleEff(k, el) {
+  state.effects[k] = !state.effects[k];
+  el.classList.toggle('active', state.effects[k]);
+  renderCreator();
+}
+
+function loadPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => { state.photo=img; renderCreator(); };
+    img.src = e.target.result;
+    document.getElementById('uploadZone').innerHTML = `
+      <div style="font-size:28px">✓</div>
+      <div style="font-size:12px;font-weight:600;color:var(--accent)">Photo loaded!</div>
+      <div style="font-size:10px;color:var(--text-secondary);margin-top:3px">Click to change</div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ─── TAB SWITCH ─── */
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.getElementById('panelExplore').style.display = tab==='explore'?'':'none';
+  document.getElementById('panelCreate').style.display  = tab==='create' ?'':'none';
+  document.getElementById('tabExplore').classList.toggle('active', tab==='explore');
+  document.getElementById('tabCreate').classList.toggle('active', tab==='create');
+  if (tab==='create') setTimeout(renderCreator,50);
+}
+
+/* ─── FILTER ─── */
+function filterCat(cat, el) {
+  state.currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  buildGallery(cat);
+}
+
+/* ─── THEME TOGGLE ─── */
+function toggleTheme() {
+  state.theme = state.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById('themeIcon').textContent = state.theme==='dark'?'🌙':'☀️';
+}
+
+/* ─── TOAST ─── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ─── DRAG & DROP ─── */
+const zone = document.getElementById('uploadZone');
+if (zone) {
+  zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.style.borderColor='var(--accent)'; });
+  zone.addEventListener('dragleave', ()=>{ zone.style.borderColor=''; });
+  zone.addEventListener('drop', e=>{
+    e.preventDefault(); zone.style.borderColor='';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader=new FileReader();
+      reader.onload=ev=>{ const img=new Image(); img.onload=()=>{state.photo=img;renderCreator();}; img.src=ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+  });
+}
+
+/* ─── INIT ─── */
+buildGallery();
+setTimeout(renderCreator,100);
+
+// re-render on shapeSelect change (already wired via onchange)
+document.getElementById('shapeSelect')?.addEventListener('change', renderCreator);
+</script>
+</body>
+</html>
